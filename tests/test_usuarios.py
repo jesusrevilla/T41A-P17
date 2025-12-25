@@ -27,3 +27,24 @@ def test_usuario_activo():
 def test_edad_juan():
     result = run_query("SELECT data->>'edad' FROM usuarios WHERE id = 2;")
     assert result[0][0] == "25"
+
+
+def test_productos_hstore_final():
+    result_peso = run_query("SELECT atributos -> 'peso' FROM productos_hstore WHERE nombre = 'Licuadora';")
+    assert result_peso[0][0] == '1kg'
+    
+    result_color_telefono = run_query("SELECT COUNT(*) FROM productos_hstore WHERE nombre = 'Teléfono' AND atributos ? 'color';")
+    assert result_color_telefono[0][0] == 0
+    
+    result_rojo = run_query("SELECT nombre FROM productos_hstore WHERE atributos -> 'color' = 'rojo';")
+    expected_rojo = {'Licuadora'}
+    actual_rojo = {row[0] for row in result_rojo}
+    assert actual_rojo == expected_rojo
+
+    result_conteo_color = run_query("SELECT COUNT(*) FROM productos_hstore WHERE atributos ? 'color';")
+    assert result_conteo_color[0][0] == 4
+
+  
+
+
+
